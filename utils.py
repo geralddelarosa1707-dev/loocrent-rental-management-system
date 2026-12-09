@@ -1,3 +1,5 @@
+import math
+
 def return_render_template(success, template, message):
   return {
     "success": success,
@@ -111,4 +113,9 @@ def optional_float(value):
   if not value:
     return None
 
-  return float(value)
+  number = float(value)
+
+  if not math.isfinite(number):
+    return None
+
+  return number

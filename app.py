@@ -65,13 +65,14 @@ def role_required(role):
     def wrapped_view(*args, **kwargs):
       manager_obj = get_manager()
 
-      user_id = session['user_id']
+      user_id = session.get('user_id')
     
       user_role = manager_obj.get_role_by_user_id(user_id)
       
       if role != user_role:
+        session.clear()
         flash("You cannot access this feature yet. Register for Landlord.", "warning")
-        return redirect(url_for("home"))
+        return redirect(url_for("login"))
   
       return view(*args, **kwargs)
   
@@ -116,7 +117,7 @@ def create_user():
   if request.method == "POST":
     manager_obj = get_manager()
   
-    email = request.form.get('email', "").strip().lower()
+    email = request.form.get('email', "").strip()
     password = request.form.get('password', "")
     confirm_password = request.form.get('confirm_password', "")
   
@@ -134,11 +135,16 @@ def create_user():
 
     hashed_password = generate_password_hash(password)
   
-    manager_obj.signup_user(email, hashed_password)
+    result = manager_obj.signup_user(valid['email'], hashed_password)
 
-    logger.info("SIGNUP_SUCCESS")
+    if not result:
+      logger.warning(f"SIGNUP_FAILED | REASON={result['log_message']}")
+
+      return render_template("authentication/signup.html", message=result['message'], form_data=request.form)
+
+    logger.info(result['log_message'])
   
-    flash("Signup success. Please login to your account to get started.", "success")
+    flash(result['message'], "success")
     return redirect(url_for("login"))
 
   return render_template("authentication/signup.html", form_data={})
@@ -170,7 +176,7 @@ def add_house():
   manager_obj = get_manager()
   
   if request.method == "POST":
-    user_id = session['user_id']
+    user_id = session.get('user_id')
     
     owner_name = request.form.get('owner_name', "").strip().upper()
     house_name = request.form.get('house_name', "").strip().lower()
@@ -227,13 +233,13 @@ def rent_house():
     house_id = int(house_id)
     rental_duration = int(rental_duration)
           
-    valid = manager_obj.validation.can_rent_house(house_id, rental_duration)
+    valid = manager_obj.validation.can_rent_house(house_id, contact_num, rental_duration)
         
     if not valid['success']:
       logger.warning(f"RENT_HOUSE_FAILED | REASON={valid['log_message']}")
       return render_template("features/rent_house.html", form_data=request.form, message=f"{valid['message']}")
 
-    user_id = session['user_id']
+    user_id = session.get('user_id')
     
     manager_obj.add_rent(house_id, user_id, renter_name, contact_num, date_rented, rental_duration)
         
@@ -249,7 +255,7 @@ def rent_house():
 def rental_history():
   manager_obj = get_manager()
 
-  user_id = session['user_id']
+  user_id = session.get('user_id')
   
   rentals = manager_obj.get_rentals(user_id)
 
@@ -273,7 +279,7 @@ def return_rental():
   rental_id = int(rental_id)
   closed_date = date.today().isoformat()
 
-  user_id = session['user_id']
+  user_id = session.get('user_id')
   
   valid = manager_obj.validation.can_close_rental(rental_id, user_id)
         
@@ -313,17 +319,17 @@ def cancel_rental():
         
   if not cancel_reason:
     flash("Cancellation reason is required.", "warning")
-    session["form_data"] = request.form.to_dict()
+    session['form_data'] = request.form.to_dict()
     return redirect(url_for("rental_history"))
 
-  user_id = session['user_id']
+  user_id = session.get('user_id')
           
   valid = manager_obj.validation.can_close_rental(rental_id, user_id)
         
   if not valid['success']:
     logger.warning(f"CANCEL_HOUSE_FAILED | REASON={valid['log_message']}")
     flash(valid['message'], "warning")
-    session["form_data"] = request.form.to_dict()
+    session['form_data'] = request.form.to_dict()
     return redirect(url_for("rental_history"))
         
   rental = manager_obj.get_rental(rental_id)
@@ -367,6 +373,8 @@ def search_house():
   return render_template("features/houses.html", form_data={}, houses=houses)
 
 @app.route("/get-house", methods=["POST"])
+@login_required
+@role_required("LANDLORD")
 def get_house():
   manager_obj = get_manager()
   
@@ -394,7 +402,7 @@ def update_house():
     except ValueError:
       return render_template("features/update_house.html", message="Please enter a valid number.", form_data={}, house=None)
 
-    user_id = session['user_id']
+    user_id = session.get('user_id')
           
     owner = request.form.get('owner', "").strip().upper()
     house_name = request.form.get('house_name', "").strip().lower()
@@ -435,7 +443,7 @@ def remove_house():
   except ValueError:
     return render_template("features/update_house.html", message="Please enter a valid number.", form_data={}, house=None)
 
-  user_id = session['user_id']
+  user_id = session.get('user_id')
           
   valid = manager_obj.validation.can_remove_house(house_id, user_id)
         

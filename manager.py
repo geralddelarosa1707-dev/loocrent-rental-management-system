@@ -1,11 +1,12 @@
 from werkzeug.security import check_password_hash
 from email_validator import validate_email, EmailNotValidError
 
-def return_message(success, message, log_message):
+def return_message(success, message, log_message, **kwargs):
   return {
     "success": success,
     "message": message,
-    "log_message": log_message
+    "log_message": log_message,
+    **kwargs
   }
 
 class Manager:
@@ -23,7 +24,12 @@ class Manager:
     return self.db.get_img_filename(house_id)
 
   def signup_user(self, email, password):
-    self.db.create_user(email, password)
+    success = self.db.create_user(email, password)
+
+    if not success:
+      return return_message(False, "Unable to create your account. Please use another email.", "DUPLICATE_EMAIL")
+
+    return return_message(True, "Signup success. Please login to your account to get started.", "SIGNUP_SUCCESS")
     
   def add_house(self, user_id, owner_name, house_name, house_address, monthly_rent, bedrooms, bathrooms, house_type, date_added):
     return self.db.insert_house(user_id, owner_name, house_name, house_address, monthly_rent, bedrooms, bathrooms, house_type, date_added)
@@ -113,7 +119,7 @@ class Validation:
     if password != confirm_password:
       return return_message(False, "Password do not match.", "INVALID_PASSWORD")
 
-    return return_message(True, None, None)
+    return return_message(True, None, None, email=email)
 
   @staticmethod
   def can_add_house(monthly_rent, bedrooms, bathrooms):
@@ -128,7 +134,7 @@ class Validation:
       
     return return_message(True, "", "")
     
-  def can_rent_house(self, house_id, rental_duration):
+  def can_rent_house(self, house_id, contact_num, rental_duration):
     house = self.db.get_house_by_id(house_id)
   
     if house is None:
@@ -139,6 +145,9 @@ class Validation:
       
     if house['availability'] != "AVAILABLE":
       return return_message(False, "House is currently rented.", None)
+
+    if len(contact_num) < 11:
+      return return_message(False, "Please enter a valid number.", "INVALID_NUMBER_LENGTH")
       
     if rental_duration < 1:
       return return_message(False, "Rental duration must be at least 1 month.", "INVALID_NUMBER_OF_RENTAL_DURATION")

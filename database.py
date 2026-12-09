@@ -4,7 +4,10 @@ import os
 class Database:
   def __init__(self):
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    db_path = os.path.join(base_dir, "rent.db")
+    db_path = os.getenv(
+      "DATABASE_PATH", 
+      os.path.join(base_dir, "rent.db")
+    )
     
     self.conn = sqlite3.connect(db_path)
     self.conn.row_factory = sqlite3.Row
@@ -79,12 +82,22 @@ class Database:
     self.conn.commit()
 
   def create_user(self, email, password):
-    self.cursor.execute("""
-    INSERT INTO Users (email, password)
-    VALUES (?, ?);
-    """, (email, password))
+    try:
+      self.cursor.execute("""
+      INSERT INTO Users (email, password)
+      VALUES (?, ?);
+      """, (email, password))
+  
+      self.conn.commit()
+      return True
+      
+    except sqlite3.IntegrityError as e:
+      self.conn.rollback()
+      
+      if "UNIQUE constraint failed: Users.email" in str(e):
+        return False
 
-    self.conn.commit()
+      raise
 
   def insert_house(self, user_id, owner, house, house_address, rent, bedrooms, bathrooms, house_type, date_added):
     cursor = self.cursor.execute("""
