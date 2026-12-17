@@ -3,14 +3,14 @@ from typing import Optional
 
 @dataclass
 class User:
-  user_id: Primary Key [int]
-  email: str Unique
+  user_id: int
+  email: str
   password: str
-  role: str
+  role: str = "TENANT"
 
 @dataclass
 class House:
-  house_id: Primary Key [int]
+  house_id: int
   owner_user_id: int
   owner_name: str
   house_name: str
@@ -20,18 +20,18 @@ class House:
   bathrooms: int
   house_type: str
   date_added: str
-  availability: str = "AVAILABLE", "RENTED", "NOT AVAILABLE"
-  image_filename: str
+  availability: str = "AVAILABLE"
+  image_filename: str = ""
   
 @dataclass
 class Rental:
-  rental_id: PRIMARY KEY [int]
+  rental_id: int
   house_id: int
   user_id: int
   renter_name: str
   contact_num: str
   date_rented: str
   duration_months: int
-  status: str = "ACTIVE", "RETURNED", "CANCELLED"
+  status: str = "ACTIVE"
   closed_date: Optional[str] = None
   cancel_reason: Optional[str] = None
