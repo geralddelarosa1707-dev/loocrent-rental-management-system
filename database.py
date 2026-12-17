@@ -101,7 +101,7 @@ class Database:
 
   def insert_house(self, user_id, owner, house, house_address, rent, bedrooms, bathrooms, house_type, date_added):
     cursor = self.cursor.execute("""
-    INSERT INTO Houses (user_id, owner_name, house_name, house_address, monthly_rent, bedrooms, bathrooms, house_type, date_added
+    INSERT INTO Houses (owner_user_id, owner_name, house_name, house_address, monthly_rent, bedrooms, bathrooms, house_type, date_added
     )
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
     """, (user_id, owner, house, house_address, rent, bedrooms, bathrooms, house_type, date_added))

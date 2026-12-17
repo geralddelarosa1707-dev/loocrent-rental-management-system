@@ -137,7 +137,7 @@ def create_user():
   
     result = manager_obj.signup_user(valid['email'], hashed_password)
 
-    if not result:
+    if not result['success']:
       logger.warning(f"SIGNUP_FAILED | REASON={result['log_message']}")
 
       return render_template("authentication/signup.html", message=result['message'], form_data=request.form)
