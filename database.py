@@ -236,6 +236,8 @@ class Database:
     WHERE house_id = ?
     AND availability = 'AVAILABLE';
     """, (house_id,))
+
+    return self.cursor.rowcount()
     
   def avail_house_status(self, house_id):
     self.cursor.execute("""

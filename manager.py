@@ -36,11 +36,20 @@ class Manager:
   
   def add_rent(self, house_id, user_id, renter_name, contact_num, date_rented, rental_duration):
     try:
+      self.db.cursor.execute("BEGIN IMMEDIATE")
+
+      updated = self.db.rent_house_status(house_id)
+
+      if updated != 1:
+        self.db.conn.rollback()
+        return return_message(False, "House is not available.", "HOUSE_NOT_AVAILABLE")
+
       self.db.insert_rental(house_id, user_id, renter_name, contact_num, date_rented, rental_duration)
 
-      self.db.rent_house_status(house_id)
-  
       self.db.conn.commit()
+
+      return return_message(True, "House successfully rented.", "RENTAL_CREATED")
+      
     except Exception:
       self.db.conn.rollback()
       raise

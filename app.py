@@ -237,15 +237,27 @@ def rent_house():
         
     if not valid['success']:
       logger.warning(f"RENT_HOUSE_FAILED | REASON={valid['log_message']}")
-      return render_template("features/rent_house.html", form_data=request.form, message=f"{valid['message']}")
+      return render_template("features/rent_house.html", form_data=request.form, message=valid['message'])
 
     user_id = session.get('user_id')
     
-    manager_obj.add_rent(house_id, user_id, renter_name, contact_num, date_rented, rental_duration)
-        
-    logger.info("RENT_HOUSE_SUCCESS")
+    try:
+      result = manager_obj.add_rent(house_id, user_id, renter_name, contact_num, date_rented, rental_duration)
 
-    flash(f"House ID {house_id} rented successfully!", "success")
+    except Exception:
+      logger.exception("RENT_HOUSE_UNEXPECTED_ERROR")
+
+      flash("An unexpected error occurred. Please try again.", "error")
+      return redirect(url_for("home"))
+
+    if not result['success']:
+      logger.warning(f"RENT_HOUSE_FAILED | REASON={result['log_message']}")
+
+      return render_template("features/rent_house.html", form_data=request.form, message=result['message'])
+
+    logger.info(result['log_message'])
+
+    flash(result['message'], "success")
     return redirect(url_for("home"))
 
   return render_template("features/rent_house.html", form_data={})
