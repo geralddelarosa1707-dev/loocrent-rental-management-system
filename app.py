@@ -63,15 +63,18 @@ def role_required(role):
   def decorator(view):
     @wraps(view)
     def wrapped_view(*args, **kwargs):
-      manager_obj = get_manager()
-
       user_id = session.get('user_id')
-    
+
+      if user_id is None:
+        flash("Please login first.", "warning")
+        return redirect(url_for("login"))
+
+      manager_obj = get_manager()
       user_role = manager_obj.get_role_by_user_id(user_id)
       
-      if role != user_role:
+      if user_role is None or user_role != role:
         session.clear()
-        flash("You cannot access this feature yet. Register for Landlord.", "warning")
+        flash("You are not authorized to access this feature.", "warning")
         return redirect(url_for("login"))
   
       return view(*args, **kwargs)
