@@ -39,6 +39,10 @@ def validate_add_house_inputs(owner_name, house_name, house_address, monthly_ren
 
   try:
     monthly_rent = float(monthly_rent)
+
+    if not math.isfinite(monthly_rent):
+      return return_render_template(False, "features/add_house.html", "Please enter a valid number.")
+    
   except ValueError:
     return return_render_template(False, "features/add_house.html", "Please enter a valid number.")
 
