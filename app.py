@@ -307,11 +307,24 @@ def return_rental():
         
   house_id = rental['house_id']
   
-  manager_obj.close_rental(rental_id, closed_date, "RETURNED", cancel_reason=None)
-        
-  logger.info("RETURN_RENTAL_SUCCESS")
+  try:
+    result = manager_obj.close_rental(rental_id, closed_date, "RETURNED", cancel_reason=None)
 
-  flash(f"House ID {house_id} returned successfully!", "success")
+  except Exception:
+    logger.exception("RETURN_RENTAL_UNEXPECTED_ERROR")
+  
+    flash("An unexpected error occurred. Please try again.", "error")
+    return redirect(url_for("rental_history"))
+  
+  if not result['success']:
+    logger.warning(f"RETURN_RENTAL_FAILED | REASON={result['log_message']}")
+
+    flash(result['message'], "warning")
+    return redirect(url_for("rental_history"))
+  
+  logger.info(result['log_message'])
+
+  flash(result['message'], "success")
   return redirect(url_for("rental_history"))
 
 @app.route("/cancel-rental", methods=["POST"])
@@ -351,11 +364,24 @@ def cancel_rental():
         
   house_id = rental['house_id']
   
-  manager_obj.close_rental(rental_id, closed_date, "CANCELLED", cancel_reason)
+  try:
+    result = manager_obj.close_rental(rental_id, closed_date, "CANCELLED", cancel_reason)
         
-  logger.info("CANCEL_RENTAL_SUCCESS")
-
-  flash(f"Rental with house ID {house_id} cancelled successfully!", "success")
+  except Exception:
+    logger.exception("CANCEL_RENTAL_UNEXPECTED_ERROR")
+    
+    flash("An unexpected error occurred. Please try again.", "error")
+    return redirect(url_for("rental_history"))
+    
+  if not result['success']:
+    logger.warning(f"CANCEL_RENTAL_FAILED | REASON={result['log_message']}")
+  
+    flash(result['message'], "warning")
+    return redirect(url_for("rental_history"))
+    
+  logger.info(result['log_message'])
+  
+  flash(result['message'], "success")
   return redirect(url_for("rental_history"))
 
 @app.route("/houses")

@@ -259,6 +259,8 @@ class Database:
     SET closed_date = ?, status = ?, cancel_reason = ?
     WHERE rental_id = ?
     """, (closed_date, action, cancel_reason, rental_id))
+
+    return self.cursor.rowcount
     
   def update_house(self, house_id, owner=None, house_name=None, house_address=None, monthly_rent=None, bedrooms=None, bathrooms=None, house_type=None):
     query = """

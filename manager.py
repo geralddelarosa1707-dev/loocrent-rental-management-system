@@ -60,11 +60,18 @@ class Manager:
       
       house_id = rental['house_id']
       
-      self.db.update_rental_status(rental_id, closed_date, action, cancel_reason)
+      updated = self.db.update_rental_status(rental_id, closed_date, action, cancel_reason)
+
+      if updated != 1:
+        self.db.conn.rollback()
+        return return_message(False, "Unable to update rental status.", "UPDATING_RENTAL_STATUS_FAILED")
       
       self.db.avail_house_status(house_id)
 
       self.db.conn.commit()
+
+      return return_message(True, "Rental successfully closed.", "RENTAL_CLOSED")
+    
     except Exception:
       self.db.conn.rollback()
       raise
