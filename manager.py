@@ -56,6 +56,8 @@ class Manager:
   
   def close_rental(self, rental_id, closed_date, action, cancel_reason):
     try:
+      self.db.cursor.execute("BEGIN IMMEDIATE")
+      
       rental = self.db.get_rental_by_id(rental_id)
       
       house_id = rental['house_id']
@@ -151,6 +153,9 @@ class Validation:
     return return_message(True, "", "")
     
   def can_rent_house(self, house_id, contact_num, rental_duration):
+    if house_id < 1:
+      return return_message(False, "House ID must be greater than 0.", "INVALID_HOUSE_ID")
+  
     house = self.db.get_house_by_id(house_id)
   
     if house is None:
@@ -162,8 +167,8 @@ class Validation:
     if house['availability'] != "AVAILABLE":
       return return_message(False, "House is currently rented.", None)
 
-    if len(contact_num) < 11:
-      return return_message(False, "Please enter a valid number.", "INVALID_NUMBER_LENGTH")
+    if not contact_num.isdigit() or len(contact_num) != 11:
+      return return_message(False, "Please enter a valid 11-digit contact number.", "INVALID_CONTACT_NUMBER")
       
     if rental_duration < 1:
       return return_message(False, "Rental duration must be at least 1 month.", "INVALID_NUMBER_OF_RENTAL_DURATION")
@@ -171,10 +176,16 @@ class Validation:
     return return_message(True, "", "")
     
   def can_close_rental(self, rental_id, user_id):
+    if rental_id < 1:
+      return return_message(False, "Rental ID must be greater than 0.", "INVALID_RENTAL_ID")
+    
     rented = self.db.get_rental_by_id(rental_id)
     
     if rented is None:
       return return_message(False, "Rental ID does not exist.", "RENTAL_ID_NOT_EXIST")
+
+    if user_id < 1:
+      return return_message(False, "User ID must be greater than 0.", "INVALID_USER_ID")
 
     if rented['user_id'] != user_id:
       return return_message(False, "You are not authorized to close this rental.", "UNAUTHORIZED_RENTAL_CLOSE")
@@ -185,6 +196,9 @@ class Validation:
     return return_message(True, "", "")
     
   def can_update_house(self, house_id, user_id, monthly_rent, bedrooms, bathrooms):
+    if house_id < 1:
+      return return_message(False, "House ID must be greater than 0.", "INVALID_HOUSE_ID")
+    
     house = self.db.get_house_by_id(house_id)
     
     if house is None:
@@ -195,6 +209,9 @@ class Validation:
       
     if house["availability"] != "AVAILABLE":
       return return_message(False, "House is currently rented.", None)
+
+    if user_id < 1:
+      return return_message(False, "User ID must be greater than 0.", "INVALID_USER_ID")
 
     if house['owner_user_id'] != user_id:
       return return_message(False, "You are not authorized to modify this house.", "UNAUTHORIZED_HOUSE_MODIFY")
@@ -211,6 +228,9 @@ class Validation:
     return return_message(True, "", "")
     
   def can_remove_house(self, house_id, user_id):
+    if house_id < 1:
+      return return_message(False, "House ID must be greater than 0.", "INVALID_HOUSE_ID")
+    
     house = self.db.get_house_by_id(house_id)
     
     if house is None:
@@ -218,6 +238,9 @@ class Validation:
       
     if house["availability"] != "AVAILABLE":
       return return_message(False, "House is currently rented.", None)
+
+    if user_id < 1:
+      return return_message(False, "User ID must be greater than 0.", "INVALID_USER_ID")
 
     if house['owner_user_id'] != user_id:
       return return_message(False, "You are not authorized to remove this house.", "UNAUTHORIZED_HOUSE_REMOVE")

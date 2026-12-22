@@ -120,6 +120,6 @@ def optional_float(value):
   number = float(value)
 
   if not math.isfinite(number):
-    return None
+    raise ValueError("Invalid number.")
 
   return number

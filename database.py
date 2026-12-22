@@ -244,6 +244,7 @@ class Database:
     UPDATE Houses 
     SET availability = 'AVAILABLE'
     WHERE house_id = ?
+    AND availability = 'RENTED';
     """, (house_id,))
     
   def not_avail_house_status(self, house_id):

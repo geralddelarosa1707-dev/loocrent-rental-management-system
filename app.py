@@ -74,6 +74,7 @@ def role_required(role):
       
       if user_role is None or user_role != role:
         session.clear()
+
         flash("You are not authorized to access this feature.", "warning")
         return redirect(url_for("login"))
   
@@ -106,6 +107,8 @@ def login():
       return render_template("authentication/login.html", message=valid['message'], form_data=request.form)
 
     user_id = user['user_id']
+
+    session.clear()
 
     session['user_id'] = user_id
     session.permanent = True
