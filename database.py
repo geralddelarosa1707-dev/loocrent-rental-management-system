@@ -139,15 +139,6 @@ class Database:
 
     return row['role']
 
-  def get_img_filename(self, house_id):
-    self.cursor.execute("""
-    SELECT image_filename 
-    FROM Houses
-    WHERE house_id = ?;
-    """, (house_id,))
-
-    return self.cursor.fetchone()
-
   def show_houses(self):
     self.cursor.execute("""
     SELECT * 
