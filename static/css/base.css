@@ -41,6 +41,29 @@ nav a:hover {
   text-decoration: underline;
 }
 
+nav .nav-button {
+  display: inline;
+  margin: 0;
+  padding: 0;
+
+  background: none;
+  border: none;
+  border-radius: 0;
+
+  color: #4C3075;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+nav .nav-button:hover {
+  background: none;
+  color: #211333;
+  text-decoration: underline;
+}
+
 main {
   width: calc(100% - 32px);
   max-width: 900px;
@@ -149,6 +172,10 @@ button:hover, .btn:hover {
     font-size: 14px;
   }
 
+  nav .nav-button {
+    font-size: 14px;
+  }
+
   main {
     width: calc(100% - 24px);
     margin: 24px auto;
@@ -224,3 +251,4 @@ button:hover, .btn:hover {
   .welcome, .box {
     padding: 18px;
   }
+}
