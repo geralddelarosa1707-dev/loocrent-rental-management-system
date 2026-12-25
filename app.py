@@ -28,8 +28,11 @@ if not secret_key:
 
 app.secret_key = secret_key
 app.permanent_session_lifetime = timedelta(days=3)
+
+IS_PRODUCTION = os.getenv("RAILWAY_ENVIRONMENT", "").lower() == "production"
+
 app.config.update(
-  SESSION_COOKIE_SECURE=True,
+  SESSION_COOKIE_SECURE=IS_PRODUCTION,
   SESSION_COOKIE_HTTPONLY=True,
   SESSION_COOKIE_SAMESITE="Lax"
 )
