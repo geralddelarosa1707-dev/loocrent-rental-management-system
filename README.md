@@ -31,6 +31,49 @@ A full-stack web application built with Python and Flask that demonstrates authe
 - **Werkzeug** – Password hashing and security utilities.
 - **SQLite** – Relational database.
 
+## Project Structure
+
+```text
+loocrent/
+├── static/
+│   ├── css/
+│   │   ├── base.css
+│   │   └── forms.css
+│   └── images/
+│       └── houses/
+│           ├── house1.jpg
+│           ├── house2.jpg
+│           ├── house3.jpg
+│           └── house4.jpg
+│
+├── templates/
+│   ├── authentication/
+│   │   ├── login.html
+│   │   └── signup.html
+│   │
+│   ├── features/
+│   │   ├── add_house.html
+│   │   ├── houses.html
+│   │   ├── landlord_registration.html
+│   │   ├── rent_house.html
+│   │   ├── rental_history.html
+│   │   └── update_house.html
+│   │
+│   └── index.html
+│
+├── .env.example
+├── .gitignore
+├── app.py
+├── CREDITS.md
+├── database.py
+├── logger.py
+├── manager.py
+├── models.py
+└── README.md
+├── requirements.txt
+└── utils.py
+```
+
 ## Running Locally
 
 1. Clone the repository:
