@@ -234,7 +234,7 @@ def rent_house():
 
     date_rented = date.today().isoformat()
 
-    valid_inputs = utils.validate_rent_house_inputs(house_id, renter_name, contact_num, rental_duration, )
+    valid_inputs = utils.validate_rent_house_inputs(house_id, renter_name, contact_num, rental_duration)
 
     if not valid_inputs['success']:
       return render_template(valid_inputs['template'], form_data=request.form, message=valid_inputs['message'])

@@ -67,7 +67,7 @@ def validate_add_house_inputs(owner_name, house_name, house_address, monthly_ren
 
   return return_render_template(True, None, None)
 
-def validate_rent_house_inputs(house_id, renter_name, contact_num, rental_duration, ):
+def validate_rent_house_inputs(house_id, renter_name, contact_num, rental_duration):
   if not house_id:
     return return_render_template(False, "features/rent_house.html", "House ID is required.")
     
